@@ -1,0 +1,22 @@
+{
+  "labels": {
+    "calculate": "Calculate",
+    "reset": "Reset",
+    "results": "Your Results",
+    "daysUnit": "days",
+    "start": "Start date of work",
+    "rest": "Weekly rest days",
+    "lastDay": "100th working day (end of probation)",
+    "maxLength": "Maximum probation",
+    "workingDays": "working days",
+    "calendarDays": "Calendar days from start to end"
+  },
+  "rest": {
+    "fri": "Friday only",
+    "friSat": "Friday and Saturday"
+  },
+  "notes": {
+    "rules": "Under Kuwait's private-sector Labour Law (Law 6 of 2010) probation can last at most 100 working days.",
+    "disclaimer": "Estimate only. The law counts working days but the sources I checked do not say exactly how, so this tool skips your weekly rest days and counts the start date as day one. Public holidays, leave and any days your contract excludes can move the date. Confirm with your employer or the Public Authority for Manpower."
+  }
+}

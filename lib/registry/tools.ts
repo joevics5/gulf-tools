@@ -547,6 +547,18 @@ export const TOOLS: Tool[] = [
   launchDate: '2026-11-28',
 },
 {
+  slug: 'kuwait-probation-calculator',
+  category: 'hr-payroll',
+  schema: 'calculator',
+  featured: false,
+  countries: ['kuwait'],
+  relatedTools: ['kuwait-notice-period-calculator', 'kuwait-gratuity-calculator'],
+  relatedArticles: [],
+  hasCountryVariants: false,
+  requiresApi: false,
+  launchDate: '2026-11-29',
+},
+{
   slug: 'bahrain-gratuity-calculator',
   category: 'finance',
   schema: 'calculator',
