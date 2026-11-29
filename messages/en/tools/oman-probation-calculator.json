@@ -1,0 +1,22 @@
+{
+  "labels": {
+    "calculate": "Calculate",
+    "reset": "Reset",
+    "results": "Your Results",
+    "daysUnit": "days",
+    "start": "Start date of work",
+    "payType": "How the worker is paid",
+    "lastDay": "Latest last day of probation",
+    "maxLength": "Maximum probation",
+    "months": "{n} months",
+    "endNotice": "Notice to end probation early"
+  },
+  "payTypes": {
+    "monthly": "Monthly wage",
+    "other": "Other (daily, weekly, hourly)"
+  },
+  "notes": {
+    "rules": "Under Oman's Labour Law (Royal Decree 53/2023, Art. 37) probation can last at most 3 months for monthly-paid workers and 2 months for others, may be used only once with the same employer, and either side can end it with 7 days' notice.",
+    "disclaimer": "Estimate only. The last day counts the start date as day one, and your contract may set a shorter period. Confirm with your employer or the Ministry of Labour."
+  }
+}
