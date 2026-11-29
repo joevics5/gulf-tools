@@ -41,7 +41,7 @@ Egypt first, 10-20 each, before launching the UAE.
    `loadToolComponent` in the tool page.
 3. Add `messages/en/tools/<slug>.json` and `messages/ar/tools/<slug>.json`
    with **identical key sets**.
-4. Add the `tool_translations` rows (en + ar) in Supabase.
+4. Add the `tool_translations` rows (en + ar) in Supabase. **`article_body` must be 1200+ words in each locale**, written natively (not translated word for word) with the keywords people search in that language, and only facts that are verified (no padding with unchecked claims). Check with: `select tool_slug, locale, array_length(regexp_split_to_array(trim(article_body), '\s+'),1) from tool_translations`.
 5. Run the checklist below.
 
 Component pattern:
