@@ -1,0 +1,28 @@
+{
+  "labels": {
+    "enterAmount": "Enter amount",
+    "calculate": "Calculate",
+    "reset": "Reset",
+    "results": "Your Results",
+    "period": "Income entered as",
+    "income": "Total gross income (OMR)",
+    "incomeHint": "Salary, allowances and benefits in kind, plus any other taxable income.",
+    "exemptions": "Exempt income and allowed deductions per year (OMR, optional)",
+    "exemptionsHint": "For example education or healthcare costs, or other items the law exempts. Enter only amounts you know qualify.",
+    "annualTax": "Estimated tax per year",
+    "gross": "Gross income per year",
+    "afterThreshold": "Income above OMR {threshold}",
+    "taxable": "Taxable income",
+    "monthlyTax": "Tax per month (÷ 12)",
+    "effective": "Share of gross income paid as tax"
+  },
+  "periods": {
+    "annual": "Per year",
+    "monthly": "Per month"
+  },
+  "notes": {
+    "belowThreshold": "Income at or below OMR {threshold} a year is not taxed.",
+    "rules": "Oman's Personal Income Tax Law (Royal Decree 56/2025) takes effect on 1 January 2028. It charges 5% on income above a fixed OMR 42,000 a year, after exemptions, costs and losses. Residents, meaning those in Oman for more than 183 days in a tax year, are taxed on worldwide income.",
+    "disclaimer": "Estimate only, and about a future tax. The executive regulations were still to set the detail of exemptions and limits when this tool was written, so the rules may change. Confirm with the Oman Tax Authority."
+  }
+}

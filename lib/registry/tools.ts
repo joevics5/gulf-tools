@@ -427,6 +427,18 @@ export const TOOLS: Tool[] = [
   launchDate: '2026-11-27',
 },
 {
+  slug: 'oman-income-tax-calculator',
+  category: 'finance',
+  schema: 'calculator',
+  featured: false,
+  countries: ['oman'],
+  relatedTools: ['oman-salary-calculator', 'oman-gratuity-calculator'],
+  relatedArticles: [],
+  hasCountryVariants: false,
+  requiresApi: false,
+  launchDate: '2026-11-29',
+},
+{
   slug: 'oman-annual-leave-calculator',
   category: 'hr-payroll',
   schema: 'calculator',

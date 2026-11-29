@@ -206,6 +206,8 @@ async function loadToolComponent(toolSlug: string) {
         // return (await import('@/components/tools/finance/UAEFinalSettlementCalculator')).default;
       case 'qatar-gratuity-calculator':
         return (await import('@/components/tools/finance/QatarGratuityCalculator')).default;
+      case 'oman-income-tax-calculator':
+        return (await import('@/components/tools/finance/OmanIncomeTaxCalculator')).default;
       case 'kuwait-salary-calculator':
         return (await import('@/components/tools/finance/KuwaitSalaryCalculator')).default;
       case 'kuwait-gratuity-calculator':
