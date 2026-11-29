@@ -236,6 +236,8 @@ async function loadToolComponent(toolSlug: string) {
         return (await import('@/components/tools/hr-payroll/OmanProbationCalculator')).default;
       case 'kuwait-probation-calculator':
         return (await import('@/components/tools/hr-payroll/KuwaitProbationCalculator')).default;
+      case 'egypt-probation-calculator':
+        return (await import('@/components/tools/hr-payroll/EgyptProbationCalculator')).default;
       case 'bahrain-sick-leave-calculator':
         return (await import('@/components/tools/hr-payroll/BahrainSickLeaveCalculator')).default;
       case 'bahrain-salary-calculator':

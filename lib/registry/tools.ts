@@ -559,6 +559,18 @@ export const TOOLS: Tool[] = [
   launchDate: '2026-11-29',
 },
 {
+  slug: 'egypt-probation-calculator',
+  category: 'hr-payroll',
+  schema: 'calculator',
+  featured: false,
+  countries: ['egypt'],
+  relatedTools: ['egypt-notice-period-calculator', 'egypt-annual-leave-calculator'],
+  relatedArticles: [],
+  hasCountryVariants: false,
+  requiresApi: false,
+  launchDate: '2026-11-29',
+},
+{
   slug: 'bahrain-gratuity-calculator',
   category: 'finance',
   schema: 'calculator',
