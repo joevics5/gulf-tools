@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { createContext, useContext, useState, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 
 type Props = { locale: string }
@@ -17,15 +17,18 @@ const TAX_BRACKETS = [
   { min: 1200000, max: Infinity, rate: 0.275 },
 ]
 
-const SI_EMPLOYEE_RATE    = 0.11     // 11% employee pension/sickness/unemployment
-const SI_EMPLOYER_RATE    = 0.1875   // 18.75% employer share
-const HEALTH_EMPLOYEE     = 0.01     // 1% employee health insurance
-const HEALTH_EMPLOYER     = 0.0325   // 3.25% employer health insurance
-const MARTYRS_RATE        = 0.0005   // 0.05% Martyrs' Families Fund
+const MARTYRS_RATE        = 0.0005   // 0.05% Martyrs' Families Fund (EGP 5 per 10,000 of pay)
+const PERSONAL_EXEMPTION  = 20000    // annual personal exemption (EGP), Law 91/2005 art. 13 as amended by Law 7/2024
 
-const SI_MIN_MONTHLY      = 2700     // insurable wage floor (EGP, 2026)
-const SI_MAX_MONTHLY      = 16700    // insurable wage ceiling (EGP, 2026)
-const PERSONAL_EXEMPTION  = 20000    // annual personal exemption (EGP)
+// Social Insurance Law 148/2019. The 11% employee / 18.75% employer totals already include the
+// 1% sickness (employee) and 3.25% sickness (employer) shares, so health is NOT added separately.
+// From 1 Jan 2027 the old-age/disability/death branch rises by 1 point, split equally (art. 19).
+// Insurable wage limits: NOSI announcements (2026: 2,700-16,700; 2027: 3,200-19,300).
+type Year = 2026 | 2027
+const YEAR_PARAMS: Record<Year, { siMin: number; siMax: number; employee: number; employer: number }> = {
+  2026: { siMin: 2700, siMax: 16700, employee: 0.11,  employer: 0.1875 },
+  2027: { siMin: 3200, siMax: 19300, employee: 0.115, employer: 0.1925 },
+}
 
 // Preset examples
 const PRESETS = [
@@ -37,8 +40,8 @@ const PRESETS = [
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface PayrollOptions {
-  dependents?: number
   nonTaxableAllowances?: number
+  year?: Year
 }
 
 interface PayrollResult {
@@ -47,13 +50,11 @@ interface PayrollResult {
 
   // Social insurance
   insurableWage: number       // capped between min and max
-  siEmployee: number          // monthly 11%
-  healthEmployee: number      // monthly 1%
+  siEmployee: number          // monthly employee insurance share
   martyrsFund: number         // monthly 0.05%
   totalSIEmployee: number
 
-  siEmployer: number
-  healthEmployer: number
+  siEmployer: number          // monthly employer insurance share
   totalSIEmployer: number
 
   // Tax
@@ -102,23 +103,22 @@ function calcAnnualTax(annualTaxable: number): { total: number; breakdown: Payro
 }
 
 function calculatePayroll(grossMonthly: number, opts: PayrollOptions = {}): PayrollResult {
-  const { nonTaxableAllowances = 0 } = opts
+  const { nonTaxableAllowances = 0, year = 2026 } = opts
+  const p = YEAR_PARAMS[year]
 
   const grossAnnual = grossMonthly * 12
 
-  // Insurable wage: capped at SI_MAX_MONTHLY, floored at SI_MIN_MONTHLY
-  const insurableWage = Math.min(Math.max(grossMonthly, SI_MIN_MONTHLY), SI_MAX_MONTHLY)
+  // Insurable wage: capped at the yearly maximum, floored at the yearly minimum
+  const insurableWage = Math.min(Math.max(grossMonthly, p.siMin), p.siMax)
 
   // Employee deductions (monthly)
-  const siEmployee     = insurableWage * SI_EMPLOYEE_RATE
-  const healthEmployee = grossMonthly  * HEALTH_EMPLOYEE
+  const siEmployee     = insurableWage * p.employee
   const martyrsFund    = grossMonthly  * MARTYRS_RATE
-  const totalSIEmployee = siEmployee + healthEmployee + martyrsFund
+  const totalSIEmployee = siEmployee + martyrsFund
 
   // Employer contributions (monthly, informational)
-  const siEmployer     = insurableWage * SI_EMPLOYER_RATE
-  const healthEmployer = grossMonthly  * HEALTH_EMPLOYER
-  const totalSIEmployer = siEmployer + healthEmployer
+  const siEmployer     = insurableWage * p.employer
+  const totalSIEmployer = siEmployer
 
   // Annual taxable income
   const annualSI         = siEmployee * 12
@@ -141,8 +141,8 @@ function calculatePayroll(grossMonthly: number, opts: PayrollOptions = {}): Payr
   return {
     grossMonthly, grossAnnual,
     insurableWage,
-    siEmployee, healthEmployee, martyrsFund, totalSIEmployee,
-    siEmployer, healthEmployer, totalSIEmployer,
+    siEmployee, martyrsFund, totalSIEmployee,
+    siEmployer, totalSIEmployer,
     annualTaxableIncome, annualTax, monthlyTax, effectiveRate,
     bracketBreakdown,
     totalDeductionsMonthly, netMonthly, netAnnual,
@@ -173,6 +173,11 @@ function fmtEgp(n: number, cur: string) {
 
 function pct(n: number) {
   return `${(n * 100).toFixed(2)}%`
+}
+
+// 0.115 -> "11.5%", 0.11 -> "11%"
+function pctShort(n: number) {
+  return `${Number((n * 100).toFixed(2))}%`
 }
 
 // ─── UI helpers ───────────────────────────────────────────────────────────────
@@ -242,21 +247,27 @@ export default function EgyptSalaryCalculator(_props: Props) {
   const [direction, setDirection] = useState<'gross-to-net' | 'net-to-gross'>('gross-to-net')
   const [amount, setAmount] = useState('15000')
   const [nonTaxable, setNonTaxable] = useState('')
+  // From 1 January 2027 the 2027 rules are the current ones
+  const [year, setYear] = useState<Year>(() => (Date.now() >= Date.UTC(2026, 11, 31, 22) ? 2027 : 2026))
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [showEmployer, setShowEmployer] = useState(false)
-  const [result, setResult] = useState<PayrollResult | null>(null)
 
-  const calculate = useCallback(() => {
+  const params = YEAR_PARAMS[year]
+  const otherYear: Year = year === 2026 ? 2027 : 2026
+
+  const { result, otherNet } = useMemo(() => {
     const raw = parseFloat(amount) || 0
-    if (raw <= 0) return
-    const opts: PayrollOptions = { nonTaxableAllowances: parseFloat(nonTaxable) || 0 }
+    if (raw <= 0) return { result: null as PayrollResult | null, otherNet: null as number | null }
+    const allowances = parseFloat(nonTaxable) || 0
+    const opts: PayrollOptions = { nonTaxableAllowances: allowances, year }
     const gross = direction === 'net-to-gross' ? grossUp(raw, opts) : raw
-    setResult(calculatePayroll(gross, opts))
-  }, [amount, direction, nonTaxable])
+    return {
+      result: calculatePayroll(gross, opts) as PayrollResult | null,
+      otherNet: calculatePayroll(gross, { nonTaxableAllowances: allowances, year: otherYear }).netMonthly as number | null,
+    }
+  }, [amount, direction, nonTaxable, year, otherYear])
 
-  useEffect(() => { calculate() }, [calculate])
-
-  function reset() { setAmount(''); setNonTaxable(''); setResult(null) }
+  function reset() { setAmount(''); setNonTaxable('') }
 
   function applyPreset(gross: number) { setAmount(String(gross)); setDirection('gross-to-net') }
 
@@ -278,6 +289,22 @@ export default function EgyptSalaryCalculator(_props: Props) {
               color: direction === val ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
               boxShadow: direction === val ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
             }}>{lbl}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Year toggle */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--color-text-secondary)' }}>{t('labels.year')}</span>
+        <div style={{ display: 'flex', background: 'var(--color-background-secondary)', borderRadius: 'var(--border-radius-md)', padding: 3, gap: 2, width: 'fit-content' }}>
+          {([2026, 2027] as const).map(y => (
+            <button key={y} onClick={() => setYear(y)} style={{
+              padding: '7px 18px', fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer', transition: 'all 0.15s',
+              borderRadius: 'calc(var(--border-radius-md) - 2px)',
+              background: year === y ? 'var(--color-background-primary)' : 'transparent',
+              color: year === y ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+              boxShadow: year === y ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+            }}>{y}</button>
           ))}
         </div>
       </div>
@@ -341,11 +368,49 @@ export default function EgyptSalaryCalculator(_props: Props) {
           </div>
 
           {/* Insurable wage note */}
-          {(result.grossMonthly < SI_MIN_MONTHLY || result.grossMonthly > SI_MAX_MONTHLY) && (
+          {(result.grossMonthly < params.siMin || result.grossMonthly > params.siMax) && (
             <div style={{ background: 'var(--color-background-warning)', border: '0.5px solid var(--color-border-warning)', borderRadius: 'var(--border-radius-md)', padding: '10px 14px', fontSize: 13, color: 'var(--color-text-warning)' }}>
-              {result.grossMonthly < SI_MIN_MONTHLY
-                ? t('notes.minWage', { amount: egp(SI_MIN_MONTHLY) })
-                : t('notes.maxWage', { amount: egp(SI_MAX_MONTHLY) })}
+              {result.grossMonthly < params.siMin
+                ? t('notes.minWage', { amount: egp(params.siMin) })
+                : t('notes.maxWage', { amount: egp(params.siMax) })}
+            </div>
+          )}
+
+          {/* Where each pound goes */}
+          {result.grossMonthly > 0 && (() => {
+            const insShare = (result.totalSIEmployee / result.grossMonthly) * 100
+            const taxShare = (result.monthlyTax / result.grossMonthly) * 100
+            const netShare = Math.max(0, 100 - insShare - taxShare)
+            const segs = [
+              { key: 'net', label: t('labels.netTakeHome'), pct: netShare, color: 'var(--color-text-success)' },
+              { key: 'ins', label: t('labels.shareInsurance'), pct: insShare, color: 'var(--color-text-info)' },
+              { key: 'tax', label: t('labels.shareTax'), pct: taxShare, color: 'var(--color-text-danger)' },
+            ]
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', height: 12, borderRadius: 6, overflow: 'hidden', background: 'var(--color-background-secondary)' }}>
+                  {segs.map(s => <div key={s.key} style={{ width: `${s.pct}%`, background: s.color }} />)}
+                </div>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                  {segs.map(s => (
+                    <span key={s.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ width: 8, height: 8, borderRadius: 4, background: s.color, display: 'inline-block' }} />
+                      {s.label} {s.pct.toFixed(1)}%
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )
+          })()}
+
+          {/* 2026 vs 2027 difference */}
+          {otherNet !== null && Math.abs(otherNet - result.netMonthly) >= 0.5 && (
+            <div style={{ background: 'var(--color-background-info)', border: '0.5px solid var(--color-border-info)', borderRadius: 'var(--border-radius-md)', padding: '10px 14px', fontSize: 13, color: 'var(--color-text-info)' }}>
+              {t(otherNet > result.netMonthly ? 'labels.deltaLower' : 'labels.deltaHigher', {
+                year: String(year),
+                other: String(otherYear),
+                amount: egp(Math.abs(otherNet - result.netMonthly)),
+              })}
             </div>
           )}
 
@@ -362,8 +427,7 @@ export default function EgyptSalaryCalculator(_props: Props) {
             <Row label={t('table.grossSalary')} monthly={result.grossMonthly} annual={result.grossAnnual} bold />
 
             <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--color-text-tertiary)', margin: '12px 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('table.siDeductions')}</p>
-            <Row label={t('table.pension')} monthly={result.siEmployee} annual={result.siEmployee * 12} color="var(--color-text-danger)" />
-            <Row label={t('table.health')} monthly={result.healthEmployee} annual={result.healthEmployee * 12} color="var(--color-text-danger)" />
+            <Row label={t('table.pension', { rate: pctShort(params.employee) })} monthly={result.siEmployee} annual={result.siEmployee * 12} color="var(--color-text-danger)" />
             <Row label={t('table.martyrs')} monthly={result.martyrsFund} annual={result.martyrsFund * 12} color="var(--color-text-danger)" />
             <Row label={t('table.totalSi')} monthly={result.totalSIEmployee} annual={result.totalSIEmployee * 12} color="var(--color-text-danger)" bold />
 
@@ -413,8 +477,7 @@ export default function EgyptSalaryCalculator(_props: Props) {
               <div style={{ marginTop: 12, background: 'var(--color-background-primary)', border: '0.5px solid var(--color-border-tertiary)', borderRadius: 'var(--border-radius-lg)', padding: '16px 20px' }}>
                 <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--color-text-secondary)', margin: '0 0 8px' }}>{t('employer.title')}</p>
                 <Row label={t('table.grossSalary')} monthly={result.grossMonthly} annual={result.grossAnnual} />
-                <Row label={t('employer.si')} monthly={result.siEmployer} annual={result.siEmployer * 12} color="var(--color-text-danger)" />
-                <Row label={t('employer.health')} monthly={result.healthEmployer} annual={result.healthEmployer * 12} color="var(--color-text-danger)" />
+                <Row label={t('employer.si', { rate: pctShort(params.employer) })} monthly={result.siEmployer} annual={result.siEmployer * 12} color="var(--color-text-danger)" />
                 <div style={{ borderTop: '0.5px solid var(--color-border-secondary)', marginTop: 8, paddingTop: 10, display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 12 }}>
                   <span style={{ fontSize: 14, fontWeight: 500 }}>{t('employer.total')}</span>
                   <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'end', minWidth: 110 }}>{egp(result.employerTotalMonthly)}</span>
@@ -447,6 +510,9 @@ export default function EgyptSalaryCalculator(_props: Props) {
             </p>
           </div>
 
+          <p style={{ fontSize: 12, color: 'var(--color-text-tertiary)', margin: 0 }}>
+            {t('notes.uhi')}
+          </p>
           <p style={{ fontSize: 12, color: 'var(--color-text-tertiary)', margin: 0 }}>
             {t('notes.disclaimer')}
           </p>

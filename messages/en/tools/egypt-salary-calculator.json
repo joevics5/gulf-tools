@@ -6,6 +6,7 @@
     "mode": "Calculation mode",
     "grossToNet": "Gross → Net",
     "netToGross": "Net → Gross",
+    "year": "Insurance year",
     "quickExamples": "Quick examples:",
     "grossUpHint": "We'll calculate the gross via iterative refinement",
     "advanced": "Advanced options",
@@ -19,7 +20,11 @@
     "totalDeductions": "Total deductions",
     "netTakeHome": "Net take-home",
     "effectiveRate": "Effective tax rate",
-    "effectiveRateSub": "income tax on gross"
+    "effectiveRateSub": "income tax on gross",
+    "shareInsurance": "Insurance & fund",
+    "shareTax": "Income tax",
+    "deltaLower": "Compared with {other}, your net pay in {year} is {amount} lower per month.",
+    "deltaHigher": "Compared with {other}, your net pay in {year} is {amount} higher per month."
   },
   "presets": {
     "entry": "Entry level",
@@ -29,7 +34,8 @@
   "notes": {
     "minWage": "Social insurance is calculated on the minimum insurable wage of {amount}, not your gross.",
     "maxWage": "Social insurance is capped at the maximum insurable wage of {amount}.",
-    "disclaimer": "Estimates based on Egypt Income Tax Law 91/2005 (as amended) and Social Insurance Law 148/2019. SI caps updated for 2026. For guidance specific to your contract, consult a licensed payroll advisor or the Egyptian Tax Authority."
+    "uhi": "Where the universal health insurance system has been rolled out, a separate health contribution applies on top. It is not included here.",
+    "disclaimer": "Estimates based on Egypt Income Tax Law 91/2005 as amended (including Law 7 of 2024) and Social Insurance Law 148/2019. Insurable wage limits: EGP 2,700–16,700 in 2026 and EGP 3,200–19,300 from January 2027. The gradual loss of the 0% bracket above EGP 600,000 a year is not modelled. For guidance specific to your contract, consult a licensed payroll advisor or the Egyptian Tax Authority."
   },
   "table": {
     "component": "Component",
@@ -38,8 +44,7 @@
     "earnings": "Earnings",
     "grossSalary": "Gross salary",
     "siDeductions": "Social insurance deductions",
-    "pension": "Pension & sickness (11% of insurable wage)",
-    "health": "Health insurance (1% of gross)",
+    "pension": "Social insurance ({rate} of insurable wage)",
     "martyrs": "Martyrs' Families Fund (0.05%)",
     "totalSi": "Total SI deductions",
     "incomeTax": "Income tax",
@@ -59,12 +64,11 @@
   "employer": {
     "toggle": "Show employer total cost",
     "title": "Employer cost (informational)",
-    "si": "Employer SI (18.75% of insurable wage)",
-    "health": "Employer health insurance (3.25%)",
+    "si": "Employer social insurance ({rate} of insurable wage)",
     "total": "Total employer monthly cost"
   },
   "schedule": {
-    "title": "Egypt income tax brackets 2026",
+    "title": "Egypt salary tax brackets (annual)",
     "over": "Over {amount}",
     "range": "{from} – {to}",
     "note": "Personal exemption of EGP 20,000/year and SI contributions are deducted before applying brackets."
