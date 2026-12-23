@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl'
 
 type Props = { locale: string }
 
-// Bahrain Labour Law (Law 36 of 2012), sick leave in a year: 15 days at full pay, the next 20 days
-// at half pay, then 20 days unpaid. The daily rate is monthly wage / 30 (calendar days).
-// Sources: Labour Law summaries (Ahlan Hamad, DT Consultancy); official text not retrievable.
+// Bahrain Labour Law (Law 36 of 2012) art. 65: after three consecutive months of service, certified sick
+// leave in a year is 15 days at full pay, the next 20 days at half pay, then 20 days unpaid.
+// The law does not define the daily rate; monthly wage / 30 is a common convention used here.
 export const SICK_TIERS = [
   { key: 'full', days: 15, pay: 1 },
   { key: 'half', days: 20, pay: 0.5 },
@@ -24,8 +24,12 @@ export type SickLeaveResult = {
   outside: number
 }
 
-export function calcSickLeave(sickDays: number, monthlyWage: number): SickLeaveResult {
+export function calcSickLeave(sickDays: number, monthlyWage: number, eligible = true): SickLeaveResult {
   const dailyRate = monthlyWage / 30
+  if (!eligible) {
+    const normal = Math.max(0, sickDays) * dailyRate
+    return { dailyRate, tiers: [], paidTotal: 0, normalTotal: normal, deduction: normal, outside: 0 }
+  }
   let left = Math.max(0, sickDays)
   const tiers = SICK_TIERS.map(tier => {
     const d = Math.min(left, tier.days)
@@ -44,13 +48,14 @@ export default function BahrainSickLeaveCalculator(_props: Props) {
   const t = useTranslations('tool')
   const [daysIn, setDaysIn] = useState('')
   const [wage, setWage] = useState('')
+  const [eligible, setEligible] = useState(true)
   const [result, setResult] = useState<SickLeaveResult | null>(null)
 
   function calculate() {
     const d = parseFloat(daysIn)
     const w = parseFloat(wage)
     if (!(d > 0) || !(w > 0)) return
-    setResult(calcSickLeave(d, w))
+    setResult(calcSickLeave(d, w, eligible))
   }
   function reset() { setDaysIn(''); setWage(''); setResult(null) }
 
@@ -70,6 +75,14 @@ export default function BahrainSickLeaveCalculator(_props: Props) {
           <input type="number" min="0" step="0.001" inputMode="decimal" value={wage} onChange={e => setWage(e.target.value)} placeholder={t('labels.enterAmount')} className={field} />
         </div>
       </div>
+
+      <label className="flex items-start gap-3 text-sm text-gray-700">
+        <input type="checkbox" checked={eligible} onChange={e => setEligible(e.target.checked)} className="mt-1 h-4 w-4 accent-emerald-600" />
+        <span>
+          <span className="font-semibold">{t('labels.eligible')}</span>
+          <span className="block text-xs text-gray-500">{t('labels.eligibleHint')}</span>
+        </span>
+      </label>
 
       <div className="flex gap-3">
         <button onClick={calculate} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">{t('labels.calculate')}</button>
@@ -93,6 +106,7 @@ export default function BahrainSickLeaveCalculator(_props: Props) {
               <Row label={t('labels.deduction')} value={`− ${bhd(result.deduction)}`} negative />
             </div>
           </div>
+          {!eligible && <p className="text-xs text-amber-600">{t('notes.notEligible')}</p>}
           {result.outside > 0 && <p className="text-xs text-amber-600">{t('notes.outside', { days: String(result.outside) })}</p>}
           <p className="text-xs text-gray-500">{t('notes.rules')}</p>
           <p className="text-xs text-gray-500">{t('notes.disclaimer')}</p>

@@ -11,7 +11,9 @@
     "daysUnit": "days",
     "dailyRate": "Daily rate (monthly wage ÷ 30)",
     "normalTotal": "Normal pay for the same days",
-    "deduction": "Reduction from normal pay"
+    "deduction": "Reduction from normal pay",
+    "eligible": "I have completed three consecutive months of service",
+    "eligibleHint": "Paid sick leave starts after three consecutive months."
   },
   "tiers": {
     "full": "Full pay",
@@ -20,7 +22,8 @@
   },
   "notes": {
     "outside": "{days} of these days fall beyond the 55-day sick leave schedule, so they are not covered by the statutory sick pay shown here.",
-    "rules": "Under Bahrain's Labour Law, sick leave in a year is paid at full wage for the first 15 days, half wage for the next 20 days, and is unpaid for the following 20 days.",
-    "disclaimer": "Estimate only. The daily rate is monthly wage divided by 30, and your contract may be more generous. Confirm with your employer or the Labour Market Regulatory Authority."
+    "rules": "Under Article 65 of Bahrain Labour Law, after three consecutive months of service a certified illness is paid at full wage for 15 days, half wage for the next 20 days and is unpaid for 20 more days in the same year. The certificate must come from a Government Medical Centre or a clinic the employer retains.",
+    "disclaimer": "Estimate only. The law does not define the daily rate, so this uses monthly wage divided by 30, a common convention. Your contract may be more generous. Confirm with your employer or the Labour Market Regulatory Authority.",
+    "notEligible": "Before three consecutive months of service the law gives no paid sick leave, so nothing is paid for these days."
   }
 }
