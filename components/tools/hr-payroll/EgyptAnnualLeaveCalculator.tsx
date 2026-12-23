@@ -7,16 +7,20 @@ type Props = { locale: string }
 
 // Egypt Labour Law (Law 14 of 2025), Art. 124: paid annual leave, not counting holidays or weekly rest days:
 // 15 days in the first year of service, 21 days from the second year, 30 days after ten years of service or for workers
-// over 50, and 45 days for persons with disabilities. In force since 1 September 2025.
-// Sources: English translation of the law (Andersen), Deloitte and Clyde & Co summaries.
+// over 50, and 45 days for persons with disabilities. Under one year the leave is proportional to the time worked, provided
+// at least six months were completed. +7 days for hazardous/unhealthy or remote work (as set by the Minister).
+// In force since 1 September 2025. Sources: Masrawy (Oct 2026) on Art. 124, Andersen, Deloitte and Clyde & Co summaries.
 // Cash value of leave days here = monthly wage / 30 per day (assumption).
-export type LeaveInput = { completedYears: number; over50: boolean; disability: boolean }
+export type LeaveInput = { completedYears: number; over50: boolean; disability: boolean; months?: number; hazardous?: boolean }
 
-export function leaveEntitlement({ completedYears, over50, disability }: LeaveInput): { days: number; reason: 'disability' | 'senior' | 'later' | 'first' } {
-  if (disability) return { days: 45, reason: 'disability' }
-  if (over50 || completedYears >= 10) return { days: 30, reason: 'senior' }
-  if (completedYears >= 1) return { days: 21, reason: 'later' }
-  return { days: 15, reason: 'first' }
+export function leaveEntitlement({ completedYears, over50, disability, months = 12, hazardous = false }: LeaveInput): { days: number; reason: 'disability' | 'senior' | 'later' | 'first' | 'partial' | 'tooShort' } {
+  const extra = hazardous ? 7 : 0
+  if (disability) return { days: 45 + extra, reason: 'disability' }
+  if (over50 || completedYears >= 10) return { days: 30 + extra, reason: 'senior' }
+  if (completedYears >= 1) return { days: 21 + extra, reason: 'later' }
+  if (months < 6) return { days: 0, reason: 'tooShort' }
+  if (months < 12) return { days: Math.round(((15 + extra) * months) / 12 * 2) / 2, reason: 'partial' }
+  return { days: 15 + extra, reason: 'first' }
 }
 
 export const leaveValue = (monthlyWage: number, days: number) => (monthlyWage / 30) * days
@@ -28,6 +32,8 @@ export default function EgyptAnnualLeaveCalculator(_props: Props) {
   const [years, setYears] = useState('')
   const [over50, setOver50] = useState(false)
   const [disability, setDisability] = useState(false)
+  const [hazardous, setHazardous] = useState(false)
+  const [months, setMonths] = useState('')
   const [wage, setWage] = useState('')
   const [unused, setUnused] = useState('')
   const [result, setResult] = useState<{ days: number; reason: string; value: number | null; unused: number } | null>(null)
@@ -35,11 +41,11 @@ export default function EgyptAnnualLeaveCalculator(_props: Props) {
   function calculate() {
     const y = parseFloat(years)
     if (!(y >= 0)) return
-    const e = leaveEntitlement({ completedYears: Math.floor(y), over50, disability })
+    const e = leaveEntitlement({ completedYears: Math.floor(y), over50, disability, hazardous, months: months === '' ? 12 : parseFloat(months) })
     const w = parseFloat(wage), u = parseFloat(unused)
     setResult({ ...e, value: w > 0 && u > 0 ? leaveValue(w, u) : null, unused: u > 0 ? u : 0 })
   }
-  function reset() { setYears(''); setOver50(false); setDisability(false); setWage(''); setUnused(''); setResult(null) }
+  function reset() { setYears(''); setOver50(false); setDisability(false); setHazardous(false); setMonths(''); setWage(''); setUnused(''); setResult(null) }
 
   const field =
     'w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition'
@@ -54,8 +60,16 @@ export default function EgyptAnnualLeaveCalculator(_props: Props) {
           <input type="number" min="0" step="1" inputMode="numeric" value={years} onChange={e => setYears(e.target.value)} placeholder="0" className={field} />
           <p className="text-xs text-gray-500 mt-1">{t('labels.yearsHint')}</p>
         </div>
+        {parseFloat(years) < 1 && (
+          <div className="sm:col-span-2">
+            <label className={label}>{t('labels.months')}</label>
+            <input type="number" min="0" max="11" step="1" inputMode="numeric" value={months} onChange={e => setMonths(e.target.value)} placeholder="0" className={field} />
+            <p className="text-xs text-gray-500 mt-1">{t('labels.monthsHint')}</p>
+          </div>
+        )}
         <label className={check}><input type="checkbox" checked={over50} onChange={e => setOver50(e.target.checked)} className="h-4 w-4" />{t('labels.over50')}</label>
         <label className={check}><input type="checkbox" checked={disability} onChange={e => setDisability(e.target.checked)} className="h-4 w-4" />{t('labels.disability')}</label>
+        <label className={check + ' sm:col-span-2'}><input type="checkbox" checked={hazardous} onChange={e => setHazardous(e.target.checked)} className="h-4 w-4" />{t('labels.hazardous')}</label>
         <div>
           <label className={label}>{t('labels.wage')}</label>
           <input type="number" min="0" step="0.01" inputMode="decimal" value={wage} onChange={e => setWage(e.target.value)} placeholder={t('labels.enterAmount')} className={field} />

@@ -13,16 +13,21 @@
     "unused": "Unused leave days (optional)",
     "entitlement": "Annual leave entitlement",
     "basis": "Basis",
-    "value": "Value of {days} unused days"
+    "value": "Value of {days} unused days",
+    "months": "Months of service completed (first year only)",
+    "monthsHint": "Leave under a year is proportional to the time worked, and needs at least six months with the employer. Leave blank for a full year.",
+    "hazardous": "Hazardous, unhealthy or remote work (adds 7 days)"
   },
   "reasons": {
     "first": "First year of service",
     "later": "Second year of service onward",
     "senior": "Ten years of service or over 50",
-    "disability": "Person with a disability"
+    "disability": "Person with a disability",
+    "partial": "Under one year, proportional to months worked",
+    "tooShort": "Less than six months of service"
   },
   "notes": {
-    "rules": "Under Egypt's Labour Law (Law 14 of 2025, Art. 124) paid annual leave, not counting holidays and weekly rest days, is 15 days in the first year, 21 days from the second year, 30 days after ten years of service or for workers over 50, and 45 days for persons with disabilities.",
-    "disclaimer": "Estimate only. The value of unused days is the monthly wage divided by 30, times the days. Your contract may give more, and the law took effect on 1 September 2025. Confirm with your employer or the Ministry of Labour."
+    "rules": "Under Egypt's Labour Law (Law 14 of 2025, Art. 124) paid annual leave, not counting holidays and weekly rest days, is 15 days in the first year, 21 days from the second year, 30 days after ten full years of service or for workers over 50, and 45 days for persons with disabilities. Under one year it is proportional, with at least six months of service. Hazardous, unhealthy or remote work adds 7 days. The employer must settle the leave balance or its cash value every three years.",
+    "disclaimer": "Estimate only. The value of unused days is the monthly wage divided by 30, times the days. Proportional leave is rounded to the nearest half day. Your contract may give more, and the law took effect on 1 September 2025. Which jobs and areas count as hazardous or remote is set by the Minister. Confirm with your employer or the Ministry of Labour."
   }
 }
