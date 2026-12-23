@@ -4,7 +4,7 @@
     "endDate": "Calculate up to (optional)",
     "endDateHint": "Leave blank to use today's date.",
     "taken": "Leave days already taken",
-    "wage": "Monthly wage (BHD)",
+    "wage": "Monthly basic wage plus social allowance (BHD)",
     "optional": "Optional, for the cash value",
     "dateError": "Enter a valid start date. The end date must not be before it.",
     "calculate": "Calculate",
@@ -20,7 +20,7 @@
   },
   "notes": {
     "overdrawn": "You have taken more leave than has accrued so far.",
-    "rules": "Bahrain private-sector employees get 30 calendar days of paid annual leave a year. Leave accrues at 2.5 days for each completed month, and unused leave is paid out in cash when employment ends.",
-    "disclaimer": "Estimate only. The cash value uses a daily rate of monthly wage divided by 30, and your contract may set a more generous entitlement. Confirm with your employer or the Labour Market Regulatory Authority."
+    "rules": "Bahrain private-sector workers get at least 30 days of paid annual leave after a year of service, accruing at 2.5 days a month, and proportional leave before that. Unused leave is paid out when employment ends. You must actually take at least 15 days a year, including 6 in a row.",
+    "disclaimer": "Estimate only. The cash value uses the basic wage plus social allowance divided by 30, which is a common convention rather than a figure fixed in the law. Your contract may give more than 30 days. Confirm with your employer or the Labour Market Regulatory Authority."
   }
 }
