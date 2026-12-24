@@ -15,11 +15,11 @@
   "totalGratuity": "Total End-of-Service Gratuity",
   "servicePeriod": "Service Period",
   "dailyRate": "Daily Basic Rate",
-  "perYear": "Gratuity Per Year (21 days)",
+  "perYear": "Gratuity per year ({days} days)",
   "notEligible": "Not Eligible for Gratuity",
-  "misconductWarning": "Warning: Gratuity may be forfeited in cases of termination for gross misconduct under Article 61.",
-  "qatariNote": "Note: Qatari nationals may receive benefits under the Social Insurance Law instead of or in addition to end-of-service gratuity.",
-  "legalNote": "This is an estimate based on minimum legal requirements under Qatar Labour Law No. 14 of 2004, Art. 54. Actual entitlement depends on your contract and specific circumstances. Consult ADLSA or a legal professional for binding advice.",
+  "misconductWarning": "Under Article 61 an employer may dismiss without notice and without gratuity only on the listed grounds, such as forged documents, repeated serious breaches after written warning, disclosing business secrets, or unexcused absence over 7 consecutive days or 15 separate days in a year. Any other dismissal keeps the gratuity.",
+  "qatariNote": "Note: Qatari nationals are generally covered by the retirement and social insurance system, so this private-sector estimate may not reflect their entitlement.",
+  "legalNote": "Estimate based on Qatar Labour Law No. 14 of 2004, Art. 54: at least three weeks of the last basic wage per year of service, pro rata for part years, after one full year. Your contract may give more, and an employer scheme replaces the statutory gratuity only if it pays more. Confirm with the Ministry of Labour or a lawyer.",
   "preview": "Estimated service duration:",
   "enterAmount": "e.g. 5000",
   "inline": {
@@ -32,5 +32,12 @@
     "basic_monthly_salary": "Basic Monthly Salary",
     "30_days": "÷ 30 days",
     "total_gratuity_entitlement": "Total Gratuity Entitlement"
-  }
+  },
+  "method": "Calculation basis",
+  "method21": "Statutory minimum: 21 days (3 weeks) per year",
+  "method30": "Contract gives 30 days (one month) per year",
+  "methodHint": "Article 54 sets a floor of three weeks per year and the contract may give more. Pick the second option only if your contract or company policy says so.",
+  "ifNotForfeited": "Amount if no Art. 61 ground applies",
+  "errOrder": "End date must be after start date.",
+  "errShort": "Gratuity needs at least one full year of continuous service under Article 54 of Qatar Labour Law."
 }

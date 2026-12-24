@@ -1,8 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 
+// Qatar Labour Law 14 of 2004, Art. 54: employee with at least one full year of service gets at least three weeks' wage
+// per year of service, pro rata for part years, on the last basic wage. The statute does not say how to turn a monthly
+// wage into a daily rate; the common method is basic / 30 x 21 days (70% of a month per year). A contract may give more
+// (e.g. 30 days per year). Art. 61: summary dismissal on listed grounds = no notice and no gratuity. Art. 56: an employer
+// scheme replaces the statutory gratuity only if it gives more. Sources: Clyde & Co, Al Meezan via haqq.ai (secondary).
 type Props = { locale: string }
 
 type Result = {
@@ -13,7 +18,8 @@ type Result = {
   gratuityPerYear: number
   fullYears: number
   fractionalMonths: number
-  message?: string
+  reason?: 'order' | 'short'
+  perYearDays: number
 }
 
 function formatNum(n: number, decimals = 2) {
@@ -38,20 +44,21 @@ function calculateGratuity(
   basicSalary: number,
   startDate: Date,
   endDate: Date,
-  excludedMonths: number
+  excludedMonths: number,
+  perYearDays: number = 21
 ): Result {
   if (endDate <= startDate) {
-    return { eligible: false, totalGratuity: 0, serviceYears: 0, dailyRate: 0, gratuityPerYear: 0, fullYears: 0, fractionalMonths: 0, message: 'End date must be after start date.' }
+    return { eligible: false, totalGratuity: 0, serviceYears: 0, dailyRate: 0, gratuityPerYear: 0, fullYears: 0, fractionalMonths: 0, reason: 'order', perYearDays }
   }
 
   const { totalYears, fullYears, fractionalMonths } = dateDiffDetailed(startDate, endDate, excludedMonths)
 
   if (totalYears < 1) {
-    return { eligible: false, totalGratuity: 0, serviceYears: totalYears, dailyRate: 0, gratuityPerYear: 0, fullYears, fractionalMonths, message: 'Minimum 1 year of continuous service is required for gratuity eligibility under Qatar Labour Law.' }
+    return { eligible: false, totalGratuity: 0, serviceYears: totalYears, dailyRate: 0, gratuityPerYear: 0, fullYears, fractionalMonths, reason: 'short', perYearDays }
   }
 
   const dailyRate = basicSalary / 30
-  const gratuityPerYear = dailyRate * 21
+  const gratuityPerYear = dailyRate * perYearDays
   const totalGratuity = gratuityPerYear * totalYears
 
   return {
@@ -62,6 +69,7 @@ function calculateGratuity(
     gratuityPerYear,
     fullYears,
     fractionalMonths,
+    perYearDays,
   }
 }
 
@@ -77,25 +85,24 @@ export default function QatarGratuityCalculator(_props: Props) {
   const [excludedMonths, setExcludedMonths] = useState('0')
   const [misconduct, setMisconduct] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
-  const [serviceDuration, setServiceDuration] = useState<string>('')
+  const [method, setMethod] = useState('21')
 
-  // Live service duration preview
-  useEffect(() => {
-    if (!startDate || !endDate) { setServiceDuration(''); return }
-    const s = new Date(startDate)
+  const serviceDuration = useMemo(() => {
+    if (!startDate || !endDate) return ''
+    const st = new Date(startDate)
     const e = new Date(endDate)
-    if (e <= s) { setServiceDuration(''); return }
-    const { fullYears, fractionalMonths } = dateDiffDetailed(s, e, parseInt(excludedMonths) || 0)
+    if (e <= st) return ''
+    const { fullYears, fractionalMonths } = dateDiffDetailed(st, e, parseInt(excludedMonths) || 0)
     const parts = []
     if (fullYears > 0) parts.push(`${fullYears} ${fullYears === 1 ? (t('inline.year')) : (t('inline.years'))}`)
     if (fractionalMonths > 0) parts.push(`${fractionalMonths} ${t('inline.mo')}`)
-    setServiceDuration(parts.join(', ') || (t('inline.less_than_1_month')))
+    return parts.join(', ') || (t('inline.less_than_1_month'))
   }, [startDate, endDate, excludedMonths, t])
 
   function calculate() {
     const salary = parseFloat(basicSalary)
     if (!salary || salary <= 0 || !startDate || !endDate) return
-    const res = calculateGratuity(salary, new Date(startDate), new Date(endDate), parseInt(excludedMonths) || 0)
+    const res = calculateGratuity(salary, new Date(startDate), new Date(endDate), parseInt(excludedMonths) || 0, parseInt(method) || 21)
     setResult(res)
   }
 
@@ -107,7 +114,7 @@ export default function QatarGratuityCalculator(_props: Props) {
     setExcludedMonths('0')
     setMisconduct(false)
     setResult(null)
-    setServiceDuration('')
+    setMethod('21')
   }
 
 
@@ -192,6 +199,20 @@ export default function QatarGratuityCalculator(_props: Props) {
           />
         </div>
 
+        {/* Calculation basis */}
+        <div className="sm:col-span-2">
+          <label className="block text-sm font-semibold text-gray-700 mb-1.5">{t('method')}</label>
+          <select
+            value={method}
+            onChange={e => setMethod(e.target.value)}
+            className="w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
+          >
+            <option value="21">{t('method21')}</option>
+            <option value="30">{t('method30')}</option>
+          </select>
+          <p className="text-xs text-gray-500 mt-1">{t('methodHint')}</p>
+        </div>
+
         {/* Misconduct checkbox */}
         <div className="sm:col-span-2">
           <label className="flex items-start gap-3 cursor-pointer select-none">
@@ -248,7 +269,7 @@ export default function QatarGratuityCalculator(_props: Props) {
               {/* Hero result */}
               <div className="bg-emerald-600 rounded-xl p-4 text-white">
                 <div className="text-sm opacity-80 mb-1">{t('totalGratuity')}</div>
-                <div className="text-3xl font-black">{formatNum(result.totalGratuity)}</div>
+                <div className="text-3xl font-black">{formatNum(misconduct ? 0 : result.totalGratuity)}</div>
                 {misconduct && (
                   <div className="mt-2 text-xs bg-white/20 rounded-lg px-3 py-1.5">⚠️ {t('inline.may_be_forfeited_due_to_misconduct')}</div>
                 )}
@@ -256,6 +277,9 @@ export default function QatarGratuityCalculator(_props: Props) {
 
               {/* Breakdown */}
               <div className="space-y-3">
+                {misconduct && (
+                  <ResultRow label={t('ifNotForfeited')} value={formatNum(result.totalGratuity)} />
+                )}
                 <ResultRow
                   label={t('servicePeriod')}
                   value={`${result.fullYears}y ${result.fractionalMonths}mo (${result.serviceYears.toFixed(2)} ${t('inline.yrs')})`}
@@ -269,7 +293,7 @@ export default function QatarGratuityCalculator(_props: Props) {
                   value={`${formatNum(result.dailyRate)} ${t('inline.30_days')}`}
                 />
                 <ResultRow
-                  label={t('perYear')}
+                  label={t('perYear', { days: String(result.perYearDays) })}
                   value={`${formatNum(result.gratuityPerYear)} × ${result.serviceYears.toFixed(2)}`}
                 />
                 <div className="border-t border-gray-200 pt-3">
@@ -284,7 +308,7 @@ export default function QatarGratuityCalculator(_props: Props) {
           ) : (
             <div className="bg-red-50 border border-red-100 rounded-xl p-4">
               <div className="font-semibold text-red-700 mb-1">{t('notEligible')}</div>
-              <p className="text-sm text-red-600">{result.message}</p>
+              <p className="text-sm text-red-600">{t(result.reason === 'order' ? 'errOrder' : 'errShort')}</p>
             </div>
           )}
 
