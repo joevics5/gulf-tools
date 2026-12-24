@@ -6,10 +6,13 @@
     "start": "Start date of work",
     "lastDay": "Latest last day of probation",
     "maxLength": "Maximum probation",
-    "months": "3 months"
+    "months": "3 months",
+    "length": "Probation length in your contract",
+    "lengthHint": "The contract must state the probation period. It cannot be longer than 3 months.",
+    "monthsN": "{n, plural, one {# month} other {# months}}"
   },
   "notes": {
-    "rules": "Under Egypt's Labour Law (Law 14 of 2025, Art. 90) a probation period cannot exceed 3 months and can be used only once with the same employer.",
-    "disclaimer": "Estimate only. The last day counts the start date as day one, and your contract may set a shorter probation. Confirm with your employer or the Ministry of Labour."
+    "rules": "Under Egypt's Labour Law (Law 14 of 2025, Art. 90) the probation period must be set in the employment contract, cannot exceed 3 months, and a worker cannot be placed on probation more than once with the same employer.",
+    "disclaimer": "Estimate only. The last day counts the start date as day one. The law is silent on extending probation, and advisers disagree on whether an extension inside the 3 months is allowed, so set the full period when signing. Confirm with your employer, a labour lawyer or the Ministry of Labour."
   }
 }
