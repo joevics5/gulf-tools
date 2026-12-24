@@ -3,13 +3,17 @@
     "calculate": "Calculate",
     "reset": "Reset",
     "results": "Your Results",
-    "given": "Date written notice is given",
+    "given": "Date the other party receives the written notice",
     "lastDay": "Earliest end of the contract",
     "noticeLength": "Notice period",
-    "months": "{n} months"
+    "months": "{n} months",
+    "sick": "Sick leave days taken during the notice (optional)",
+    "sickHint": "Under Art. 159, if the worker takes sick leave during the notice, the period is suspended and resumes the day after it ends.",
+    "sickAdded": "Extension for sick leave",
+    "days": "{n} days"
   },
   "notes": {
-    "rules": "Under Egypt's Labour Law (Law 14 of 2025, Art. 156) an open-ended contract can be ended with written notice of at least three months, and Art. 161 says the notice period cannot be waived or reduced.",
-    "disclaimer": "Estimate only. This applies to open-ended contracts; fixed-term contracts and probation follow different rules, and ending a contract without a legitimate reason can carry compensation. Confirm with your employer or the Ministry of Labour."
+    "rules": "Under Egypt's Labour Law (Law 14 of 2025) an open-ended contract can be ended by either party with written notice of at least three months (Art. 156), but only for a legitimate and sufficient reason (Art. 157). The notice cannot be conditional and starts when the other party receives it (Art. 158). Art. 161 says the notice period cannot be waived or reduced.",
+    "disclaimer": "Estimate only. This applies to open-ended contracts; fixed-term contracts and probation follow different rules. An employer who ends the contract without notice owes the wage for the notice period, and dismissal without a legitimate reason can carry further compensation. Confirm with your employer, a labour lawyer or the Ministry of Labour."
   }
 }
